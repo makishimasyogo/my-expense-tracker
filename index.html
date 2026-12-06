@@ -39,6 +39,13 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,440px);box-shadow
       </div>
       <div class="budgetline"><div class="budgetmeta"><span>月の予算</span><span id="budgetText">未設定</span></div><div class="track"><div class="fill" id="budgetFill"></div></div></div>
     </div>
+    <section class="section">
+      <div class="card" style="background:#eaf3ed">
+        <div class="metric"><small>貯金残高（これまでの累計余剰金）</small><strong id="savingsTotal">NT$ 0</strong></div>
+        <div class="budgetmeta" style="margin-top:10px"><span>選択月の貯金増減</span><b id="monthlySavings">NT$ 0</b></div>
+        <p class="notice" style="margin-bottom:0">毎月の収入 − 支出を自動計算し、累計残高に反映します。赤字の月は貯金残高から差し引かれます。</p>
+      </div>
+    </section>
     <div class="actions"><button class="primary" id="addExpense">＋ 支出を記録</button><button class="secondary" id="addIncome">＋ 収入を記録</button></div>
     <section class="section"><div class="sectionhead"><h2>カテゴリー別支出</h2></div><div class="card" id="categorySummary"></div></section>
     <section class="section"><div class="sectionhead"><h2>最近の記録</h2><button class="linkbtn" id="allEntries">すべて見る</button></div><div class="card" id="recentEntries"></div></section>
@@ -89,11 +96,16 @@ function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function money(n){return 'NT$ '+Math.round(n).toLocaleString('en-US')}
 function monthEntries(){return data.entries.filter(e=>e.date.startsWith(month))}
 function sum(arr,type){return arr.filter(e=>e.type===type).reduce((s,e)=>s+Number(e.amount),0)}
+function savingsThroughSelectedMonth(){const end=month+'-31';return data.entries.filter(e=>e.date<=end).reduce((total,e)=>total+(e.type==='income'?1:-1)*Number(e.amount),0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
  $('monthLabel').textContent=month.replace('-','年')+'月';
  const es=monthEntries(),out=sum(es,'expense'),inc=sum(es,'income'),budget=Number(data.budgets[month]||0);
  $('expenseTotal').textContent=money(out);$('incomeTotal').textContent=money(inc);$('balanceTotal').textContent=(inc-out<0?'-':'')+money(Math.abs(inc-out));
+ const monthlyNet=inc-out, savings=savingsThroughSelectedMonth();
+ $('savingsTotal').textContent=(savings<0?'-':'')+money(Math.abs(savings));
+ $('monthlySavings').textContent=(monthlyNet<0?'-':'+')+money(Math.abs(monthlyNet));
+ $('monthlySavings').style.color=monthlyNet<0?'var(--danger)':'var(--accent)';
  $('budgetText').textContent=budget?`${money(out)} / ${money(budget)}（残り ${money(budget-out)}）`:'未設定';
  $('budgetFill').style.width=budget?Math.min(100,out/budget*100)+'%':'0%';$('budgetFill').classList.toggle('over',budget>0&&out>budget);
  $('budgetInput').value=budget||'';
