@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142b28">
+<meta name="description" content="端末内だけにデータを保存する、シンプルな台湾ドル家計簿">
+<link rel="manifest" href="manifest.webmanifest">
+<title>我的記帳 — 支出管理</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f2;--card:#fff;--ink:#1d2926;--muted:#71807a;--line:#e3e9e4;--accent:#176b56;--soft:#e7f2ed;--danger:#b34444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Noto Sans JP",sans-serif}
+header{background:#142b28;color:#fff;padding:22px 18px 18px}header .top{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}header h1{font-size:20px;margin:0;font-weight:700}header small{color:#c5d6cf}
+main{max-width:760px;margin:0 auto;padding:16px 14px 92px}.monthbar{display:flex;justify-content:space-between;align-items:center;margin:2px 0 14px}.monthbar button{border:0;background:var(--card);border-radius:12px;padding:9px 14px;font-size:18px}
+.monthlabel{font-weight:700;font-size:17px}.summary{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #183c2c0a}.summarygrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.metric strong{font-size:22px;font-variant-numeric:tabular-nums}.metric.total{grid-column:1/-1;padding-bottom:13px;border-bottom:1px solid var(--line)}.metric.total strong{font-size:30px}.budgetline{margin-top:16px}.budgetmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.track{height:9px;background:#e9eeea;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}.fill.over{background:var(--danger)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.primary,.secondary{border:0;border-radius:13px;padding:13px 10px;font-weight:650;font-size:14px}.primary{background:var(--accent);color:white}.secondary{background:var(--soft);color:var(--accent)}
+.section{margin-top:20px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.section h2{font-size:16px;margin:0}.linkbtn{border:0;background:none;color:var(--accent);font-size:13px}
+.card{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 2px 10px #183c2c08}.categoryrow{display:grid;grid-template-columns:95px 1fr 95px;gap:9px;align-items:center;margin:12px 0;font-size:13px}.categoryrow .bar{height:8px;background:#edf1ee;border-radius:20px;overflow:hidden}.categoryrow .bar i{display:block;height:100%;background:#4b9a7f;border-radius:20px}.categoryrow b{text-align:right;font-variant-numeric:tabular-nums}
+.entry{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.bubble{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:18px}.entryinfo{flex:1;min-width:0}.entryinfo b{display:block;font-size:14px}.entryinfo small{color:var(--muted);font-size:12px}.amount{font-weight:700;font-variant-numeric:tabular-nums}.amount.income{color:var(--accent)}.del{border:0;background:none;color:#9aa6a0;font-size:18px;padding:4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:3}nav button{flex:1;max-width:240px;border:0;background:none;color:var(--muted);padding:8px;border-radius:10px;font-size:12px}nav button.active{background:var(--soft);color:var(--accent);font-weight:700}
+.view{display:none}.view.active{display:block}
+form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;font:inherit;font-size:15px;color:var(--ink)}input:focus,select:focus{outline:2px solid #a9d3c1;border-color:var(--accent)}.typechoice{display:flex;gap:8px}.typechoice button{flex:1;border:1px solid var(--line);background:white;border-radius:10px;padding:10px}.typechoice button.selected{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}.submit{width:100%;margin-top:17px}
+.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+.settingsrow{padding:13px 0;border-bottom:1px solid var(--line)}.settingsrow:last-child{border:0}.settingsrow p{font-size:12px;color:var(--muted);margin:5px 0}
+dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,440px);box-shadow:0 12px 50px #0003}dialog::backdrop{background:#10201bcc}dialog h2{margin:0 0 8px;font-size:18px}.close{float:right;border:0;background:none;font-size:22px}
+@media(min-width:600px){main{padding-top:22px}.summary{padding:22px}.metric.total strong{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>我的記帳</h1><small>私人的收支紀錄 · TWD</small></div><small id="today"></small></div></header>
+<main>
+  <div class="monthbar"><button id="prev" aria-label="前の月">‹</button><div class="monthlabel" id="monthLabel"></div><button id="next" aria-label="次の月">›</button></div>
+  <section id="homeView" class="view active">
+    <div class="summary">
+      <div class="summarygrid">
+        <div class="metric total"><small>今月の支出</small><strong id="expenseTotal">NT$ 0</strong></div>
+        <div class="metric"><small>収入</small><strong id="incomeTotal">NT$ 0</strong></div>
+        <div class="metric"><small>収支</small><strong id="balanceTotal">NT$ 0</strong></div>
+      </div>
+      <div class="budgetline"><div class="budgetmeta"><span>月の予算</span><span id="budgetText">未設定</span></div><div class="track"><div class="fill" id="budgetFill"></div></div></div>
+    </div>
+    <div class="actions"><button class="primary" id="addExpense">＋ 支出を記録</button><button class="secondary" id="addIncome">＋ 収入を記録</button></div>
+    <section class="section"><div class="sectionhead"><h2>カテゴリー別支出</h2></div><div class="card" id="categorySummary"></div></section>
+    <section class="section"><div class="sectionhead"><h2>最近の記録</h2><button class="linkbtn" id="allEntries">すべて見る</button></div><div class="card" id="recentEntries"></div></section>
+  </section>
+  <section id="recordsView" class="view">
+    <div class="sectionhead"><h2>この月の記録</h2></div><div class="card" id="allRecords"></div>
+  </section>
+  <section id="budgetView" class="view">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:17px">月の予算設定</h2>
+      <p class="notice">選択中の月に適用する支出予算を設定します。月ごとに保存されます。</p>
+      <form id="budgetForm"><label for="budgetInput">予算額（NT$）</label><input id="budgetInput" type="number" min="0" step="1" placeholder="例：20000" required><button class="primary submit">予算を保存</button></form>
+    </div>
+  </section>
+  <section id="settingsView" class="view">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:17px">データ管理</h2>
+      <div class="settingsrow"><b>保存先</b><p>このブラウザ・端末内のみ。外部サーバーには送信しません。</p></div>
+      <div class="settingsrow"><b>バックアップ</b><p>機種変更やブラウザデータ削除に備えて、定期的に書き出してください。</p><button class="secondary" id="exportBtn">データを書き出す（JSON）</button></div>
+      <div class="settingsrow"><b>バックアップを復元</b><p>以前書き出したJSONファイルから記録を復元します。</p><input type="file" id="importFile" accept="application/json,.json"></div>
+      <div class="settingsrow"><b>全データ削除</b><p>この端末に保存された記録・予算をすべて削除します。</p><button class="secondary" id="clearBtn" style="color:var(--danger)">すべて削除</button></div>
+    </div>
+    <p class="notice">注意：ブラウザの履歴・サイトデータを消去すると記録が消える場合があります。JSONバックアップを保管してください。</p>
+  </section>
+</main>
+<nav>
+  <button class="active" data-view="homeView">ホーム</button><button data-view="recordsView">記録一覧</button><button data-view="budgetView">予算</button><button data-view="settingsView">設定</button>
+</nav>
+<dialog id="entryDialog">
+  <button class="close" id="closeDialog">×</button><h2 id="dialogTitle">支出を記録</h2>
+  <form id="entryForm">
+    <div class="typechoice"><button type="button" id="expenseType" class="selected">支出</button><button type="button" id="incomeType">収入</button></div>
+    <label for="amountInput">金額（NT$）</label><input id="amountInput" type="number" min="1" step="1" placeholder="例：120" required>
+    <label for="categoryInput">カテゴリー</label><select id="categoryInput"></select>
+    <label for="noteInput">内容・メモ（任意）</label><input id="noteInput" maxlength="70" placeholder="例：スーパー、昼食、給与">
+    <label for="dateInput">日付</label><input id="dateInput" type="date" required>
+    <button class="primary submit">保存する</button>
+  </form>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const CATS=['食費','交通費','日用品','住居費','通信費','娯楽・交際費','医療・健康','旅行','その他'];
+const INCOME=['給与','臨時収入','その他収入'];
+const KEY='my_expense_tracker_twd_v1';
+let data=loadData(), month=new Date().toISOString().slice(0,7), entryType='expense';
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{entries:[],budgets:{}}}catch(e){return {entries:[],budgets:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function money(n){return 'NT$ '+Math.round(n).toLocaleString('en-US')}
+function monthEntries(){return data.entries.filter(e=>e.date.startsWith(month))}
+function sum(arr,type){return arr.filter(e=>e.type===type).reduce((s,e)=>s+Number(e.amount),0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('monthLabel').textContent=month.replace('-','年')+'月';
+ const es=monthEntries(),out=sum(es,'expense'),inc=sum(es,'income'),budget=Number(data.budgets[month]||0);
+ $('expenseTotal').textContent=money(out);$('incomeTotal').textContent=money(inc);$('balanceTotal').textContent=(inc-out<0?'-':'')+money(Math.abs(inc-out));
+ $('budgetText').textContent=budget?`${money(out)} / ${money(budget)}（残り ${money(budget-out)}）`:'未設定';
+ $('budgetFill').style.width=budget?Math.min(100,out/budget*100)+'%':'0%';$('budgetFill').classList.toggle('over',budget>0&&out>budget);
+ $('budgetInput').value=budget||'';
+ const totals=CATS.map(c=>({c,v:es.filter(e=>e.type==='expense'&&e.category===c).reduce((s,e)=>s+Number(e.amount),0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v);
+ const cat=$('categorySummary');cat.innerHTML=totals.length?totals.map(x=>`<div class="categoryrow"><span>${esc(x.c)}</span><div class="bar"><i style="width:${out?x.v/out*100:0}%"></i></div><b>${money(x.v)}</b></div>`).join(''):'<div class="empty">この月の支出はまだありません</div>';
+ const sorted=[...es].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('recentEntries').innerHTML=entriesHtml(sorted.slice(0,5));
+ $('allRecords').innerHTML=entriesHtml(sorted);
+}
+function entriesHtml(arr){if(!arr.length)return '<div class="empty">記録がありません</div>';return arr.map(e=>`<div class="entry"><div class="bubble">${e.type==='income'?'＋':'－'}</div><div class="entryinfo"><b>${esc(e.note||e.category)}</b><small>${esc(e.date)} · ${esc(e.category)}</small></div><span class="amount ${e.type==='income'?'income':''}">${e.type==='income'?'+':'−'}${money(e.amount)}</span><button class="del" aria-label="削除" data-del="${e.id}">×</button></div>`).join('')}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id))}
+function setType(t){entryType=t;$('expenseType').classList.toggle('selected',t==='expense');$('incomeType').classList.toggle('selected',t==='income');$('dialogTitle').textContent=t==='expense'?'支出を記録':'収入を記録';$('categoryInput').innerHTML=(t==='expense'?CATS:INCOME).map(c=>`<option>${c}</option>`).join('')}
+function openEntry(t){setType(t);$('entryForm').reset();$('dateInput').value=new Date().toISOString().slice(0,10);$('entryDialog').showModal()}
+$('prev').onclick=()=>{let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()-1);month=d.toISOString().slice(0,7);render()};
+$('next').onclick=()=>{let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+1);month=d.toISOString().slice(0,7);render()};
+$('addExpense').onclick=()=>openEntry('expense');$('addIncome').onclick=()=>openEntry('income');$('closeDialog').onclick=()=>$('entryDialog').close();
+$('expenseType').onclick=()=>setType('expense');$('incomeType').onclick=()=>setType('income');
+$('entryForm').onsubmit=e=>{e.preventDefault();data.entries.push({id:Date.now(),type:entryType,amount:Number($('amountInput').value),category:$('categoryInput').value,note:$('noteInput').value.trim(),date:$('dateInput').value});save();month=$('dateInput').value.slice(0,7);$('entryDialog').close();render()};
+$('budgetForm').onsubmit=e=>{e.preventDefault();data.budgets[month]=Number($('budgetInput').value);save();render();alert('予算を保存しました')};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm('この記録を削除しますか？')){data.entries=data.entries.filter(x=>x.id!==Number(b.dataset.del));save();render()}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('allEntries').onclick=()=>showView('recordsView');
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='expense-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries)||typeof d.budgets!=='object')throw Error();if(confirm('現在の記録をバックアップ内容で置き換えますか？')){data=d;save();render();alert('復元しました')}}catch(err){alert('ファイルを読み込めませんでした')}};$('clearBtn').onclick=()=>{if(confirm('本当にすべての記録と予算を削除しますか？')){data={entries:[],budgets:{}};save();render()}};
+$('today').textContent=new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

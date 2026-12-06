@@ -1,0 +1,10 @@
+{
+  "name": "我的記帳 — TWD支出管理",
+  "short_name": "我的記帳",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#142b28",
+  "lang": "ja",
+  "description": "端末内だけにデータを保存する台湾ドル家計簿"
+}
